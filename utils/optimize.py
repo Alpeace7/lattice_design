@@ -2,7 +2,7 @@ import numpy as np
 import at 
 from . import at as u_at
 
-from scipy.optimize import NonlinearConstraint
+from scipy.optimize import LinearConstraint, NonlinearConstraint
 from IPython.display import clear_output
 
 def callback(intermediate_result):
@@ -77,6 +77,46 @@ def ID_constraints(ring, index_rho, index_K, lb=0, ub=0):
     return NonlinearConstraint(values, lb=lb, ub=ub)
 
 
+def geometric_constraints(ring, index_rho, index_K, lb=0, ub=0):
+    """Constrain geometry."""
+    def values(x):
+        set_x(ring, x, index_rho, index_K)
+
+        geometry = ring.get_geometry(at.End)[0]
+        x_end = geometry.x[0] - u_at.geometry.x[0]
+        theta_UC = geometry.angle[0] - u_at.geometry.angle[0]
+
+        return np.array([x_end, theta_UC])
+
+    return NonlinearConstraint(values, lb=lb, ub=ub)
+
+
+def dispersion_constraints(ring, index_rho, index_K, lb=0, ub=0):
+    """Constrain dispersion in the straigts."""
+    def values(x):
+        set_x(ring, x, index_rho, index_K)
+
+        elemdata = at.linopt2(ring, at.All, orbit=np.zeros(6))[2]
+        D0, Dp0 = elemdata.dispersion[0, 0:2]
+
+        return np.array([D0, Dp0])
+
+    return NonlinearConstraint(values, lb=lb, ub=ub)
+
+
+def stability_constraints(ring, index_rho, index_K, lb=-2, ub=2):
+    """Keep the ring stable. """
+    def values(x):
+        set_x(ring, x, index_rho, index_K)
+
+        M = at.find_m44(ring)[0]
+        Mx = M[:2, :2]
+        My = M[2:, 2:]
+
+        return np.array([Mx.trace(), My.trace()])
+
+    return NonlinearConstraint(values, lb=lb, ub=ub, keep_feasible=True)
+
 def tune_constraints(ring, index_rho, index_K, lb=-np.inf, ub=np.inf):
     """Constrain the full-ring tunes."""
     def values(x):
@@ -109,24 +149,14 @@ def mcf_constraints(ring, index_rho, index_K, lb=-np.inf, ub=np.inf):
 
 def D1_constraints(ring, index_rho, index_K, lb=-np.inf, ub=np.inf):
     """Constrain the total D1 bending angle in degrees."""
-    def values(x):
-        set_x(ring, x, index_rho, index_K)
-        return np.degrees(sum(e.BendingAngle for e in ring if hasattr(e, "BendingAngle") and e.FamName.startswith("D1_"))) / 2
+    A = np.zeros(1 + len(index_rho) + len(index_K))
 
-    return NonlinearConstraint(values, lb=lb, ub=ub)
-
-
-def D1_constraints(ring, index_rho, index_K, lb=-np.inf, ub=np.inf):
-    """Constrain the total D1 bending angle in degrees."""
-
-    def values(x):
-        set_x(ring, x, index_rho, index_K)
-        return np.degrees(sum(
-            e.BendingAngle for e in ring
-            if hasattr(e, "BendingAngle") and e.FamName.startswith("D1_")
-        )) / 2
-
-    return NonlinearConstraint(values, lb=lb, ub=ub)
+    for i in range(len(index_rho)):
+        e = ring[index_rho[i]]
+        if e.FamName.startswith('D1_'):
+            A[i+1] = np.degrees(e.Length)
+    
+    return LinearConstraint(A, lb=lb, ub=ub)
 
 def get_bounds(ring, index_rho, index_K, **family_bounds):
     """Build optimizer bounds for [L, rho_inv..., K...].
