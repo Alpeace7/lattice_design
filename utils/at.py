@@ -128,3 +128,11 @@ def summary(ring):
     print(f'D1 angle                   : {D1_angle:.3f} degrees')
     print(f'Crotch absorber separation : {1e3*sep_cro:.2f} mm')
 
+def photon_emittance(emittance, beta, D, Dp, sigma_delta, wavelength, L):
+    """ Photon beam emittance. """
+    
+    # Photon phase space including emittance, dispersion and radiation effects
+    sigma_x_sq  = emittance * beta + (D  * sigma_delta)**2 + wavelength * L / (4*np.pi**2)
+    sigma_xp_sq = emittance / beta + (Dp * sigma_delta)**2 + wavelength / (4*L)
+
+    return np.sqrt(sigma_x_sq * sigma_xp_sq)
