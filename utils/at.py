@@ -6,6 +6,9 @@ import pickle
 with open('candidates/n01_02_01_01/ring.pkl', 'rb') as file:
     TDR_1 = pickle.load(file)
 
+with open('candidates/n02_02_02_01/ring.pkl', 'rb') as file:
+    TDR_11 = pickle.load(file)
+
 geometry = TDR_1.get_geometry(at.End)[0] # The required endpoint geometry
 
 
