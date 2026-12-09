@@ -4,8 +4,8 @@ verboselevel = 4;
 candidates_folder = '/gpfs/offline1/staff/common/alfpet/git/lattice_design/candidates/';
 
 % Lattice specific data
-lattice_version = 'v04-11-01-02';
-date = '261208';
+lattice_version = 'v03-12-01-02';
+date = '261209';
 lattice_name = ['m4U-' date '-' lattice_version];
 ver = 'v3'; % Lattice version suffix for elements
 
