@@ -3,6 +3,9 @@ import at
 from copy import deepcopy
 import pickle
 
+with open('candidates/R3/ring.pkl', 'rb') as file:
+    R3 = pickle.load(file)
+
 with open('candidates/n01_02_01_01/ring.pkl', 'rb') as file:
     TDR_1 = pickle.load(file)
 
