@@ -4,3 +4,5 @@
 /particles_1000_turns.pkl
 /utils/__pycache__
 *.pptx
+*.mat
+!achro.mat
