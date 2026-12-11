@@ -9,7 +9,7 @@ date = '261209';
 lattice_name = ['m4U-' date '-' lattice_version];
 ver = 'v3'; % Lattice version suffix for elements
 
-description = 'Realistic LGB lattice with 1.4 deg D1 angle,  TDR-1.1 nonlinear settings and a mcf of 5.6e-5.';
+description = 'Realistic LGB lattice with 1.4 deg D1 angle, TDR-1.1 nonlinear settings and a mcf of 5.6e-5.';
 
 % Load the ACHROMAT 
 lattice_folder = replace(lattice_version, '-', '_');
@@ -24,6 +24,12 @@ ACHRO_ref = m4_standard.ACHROMAT;
 cLoptions = cLoptions_261209(ACHRO, ver);
 
 %% Update ring families
+cLoptions.All_famsO = {...
+    'D1_v3';'D2_v3';...
+    'R1_v3';'R2_v3';...
+    'Q1_v3';'Q2_v3';'Q3_v3';...
+    'S1_v3';'S2_v3';'S3_v3';'S4_v3';'S5_v3';'S6_v3';'S7_v3';...
+    'O1_v3';'O2_v3';'O3_v3';}
 cLoptions.ringtune_fams = {'Q1_v3';'Q2_v3'};% LatticeOptData.ringtune_fams;  
 cLoptions.chrom_fams = {'S[346]_v3';...   % defocusing, beside the D2 dipoles
                         'S[57]_v3'};   % focusing, between the R2 pairs;     
@@ -91,6 +97,7 @@ cLoptions.ERoptions.LOCOoptions.knobs.Achromat={'Q3_v3','R1_v3','R2_v3'};
 cLoptions.ERoptions.LOCOoptions.knobs.LongStraight={'Q1_v3','Q2_v3'};
 cLoptions.ERoptions.LOCOoptions.knobs.Individual={};
 cLoptions.ERoptions.LOCOoptions.knobs.Global={'D1_v3','D2_v3'};
+% cLoptions.nseeds = 1;
 
 %% Run cLatt options 
 % Set RF voltage
@@ -99,5 +106,8 @@ bh = 'auto';
 
 % Loco flag works in feature/cLoptions-defaults branch
 m4UT = m4Uc_Latt(ACHRO,lattice_name,description,cLoptions,ACHRO_ref,...
-    'corchro',true,'V0',V0,'bh',bh,'basplus','nodiag',true, ...
-    'noIBS', 'loco', 'verbose', verboselevel-1);
+    'corchro',true,'V0',V0,'bh',bh,'bascor','nodiag',true, ...
+    'noIBS', 'verbose', verboselevel-1);
+
+%%
+% cLatt(m4UT,'loco','verbose',verboselevel-1); 
